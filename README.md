@@ -6,7 +6,20 @@ at once.
 
 ![The puppets](docs/puppets.png)
 
-Everything runs in the browser, on your own GPU. The camera picture is never sent or saved.
+## Everything stays in your browser
+
+**The camera picture never leaves your device.** Finding the hands, reading the shapes and drawing
+the puppets all happen in the browser, on your own computer or phone.
+
+- **Nothing is sent.** There is no server behind the game, no account and no tracking. The page only
+  loads its own files.
+- **Nothing is saved.** No pictures, no video, no hand data and no cookies.
+- **Your browser enforces it.** A rule in [`index.html`](index.html) stops the page from contacting
+  any other site, and a test checks that the rule is there.
+- **See for yourself.** Load the page, turn off your internet and press Play. It still works.
+
+If you put the game on a website, the host sees that someone opened the page, as with any website.
+It never sees the camera.
 
 ## Play
 
