@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Paw Puppets</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <video id="video" muted playsinline></video>
+    <p id="hint" role="status" hidden>Hold up your hands!</p>
+    <output id="speed" hidden></output>
+    <div id="tools" hidden>
+      <button id="mute" type="button" aria-label="Sound" aria-pressed="true"></button>
+      <button id="full" type="button" aria-label="Full screen"></button>
+    </div>
+    <ol id="cards" aria-label="Animals to find" hidden></ol>
+    <section id="start">
+      <canvas id="parade" aria-hidden="true"></canvas>
+      <h1>Paw Puppets</h1>
+      <p id="blurb">Make a shape with your hand and see who it is. Two or three can play.</p>
+      <button id="play" type="button" disabled>Getting ready…</button>
+      <p id="private">The camera picture stays on this device.</p>
+    </section>
+    <section id="won" hidden>
+      <h2>You found them all!</h2>
+      <button id="again" type="button">Play again</button>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

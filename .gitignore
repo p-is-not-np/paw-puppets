@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+.playwright-mcp
+__pycache__
+.DS_Store

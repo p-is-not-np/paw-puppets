@@ -1,0 +1,22 @@
+{
+  "name": "paw-puppets",
+  "description": "A camera game for kids: make a hand shape and it becomes an animal puppet on your hand.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 18811 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "serve": "vite preview --host 127.0.0.1 --port 18810 --strictPort",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@mediapipe/tasks-vision": "0.10.35"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

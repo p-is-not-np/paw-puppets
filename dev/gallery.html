@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf8"><title>gallery</title><style>body{margin:0;background:#8a93a3}</style><canvas id="c" width="1500" height="1480"></canvas>
+<script type="module">
+import { ANIMALS, TWO_HANDS, isPair, puppet, pairPuppet, plainHand } from '../src/puppets.ts';
+import { Paint } from '../src/paint.ts';
+import poses from '../src/poses.json';
+const c = document.getElementById('c'), g = c.getContext('2d'), paint = new Paint();
+const q = new URLSearchParams(location.search), talk = +(q.get('talk') ?? 0), hands = q.has('hands'), happy = q.has('happy');
+const place = (pose, x, y, s, flip = false) => { const p = pose; let a = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < 42; i += 2) a = [Math.min(a[0], p[i]), Math.min(a[1], p[i + 1]), Math.max(a[2], p[i]), Math.max(a[3], p[i + 1])];
+  return Float32Array.from(p, (v, i) => (i % 2 ? y + (v - (a[1] + a[3]) / 2) * s : x + (flip ? -1 : 1) * (v - (a[0] + a[2]) / 2) * s)); };
+window.place = place;
+const draw = (t) => { g.clearRect(0, 0, 1500, 1480); const mood = { t, look: [.5, .3], talk, blink: 0, happy, sleeve: '#ff5d73' };
+[...ANIMALS, 'fist', 'egg'].forEach((a, i) => { const x = 150 + (i % 5) * 300, y = 190 + Math.floor(i / 5) * 365, s = 105;
+  if (isPair(a)) { const w = poses[TWO_HANDS[a]], l = place(w, x - 72, y, 62), r = place(w, x + 72, y, 62, true); if (hands) { plainHand(paint, l); plainHand(paint, r); paint.flush(g, 2, 0); } else { pairPuppet(paint, a, l, r, mood); paint.flush(g, 5, 5); } return; }
+  const h = place(poses[a === 'egg' ? 'fist' : a], x, y, s);
+  if (hands) { plainHand(paint, h); paint.flush(g, 3, 0); } else { puppet(paint, a === 'fist' ? 'turtle' : a, h, mood); paint.flush(g, s * .045, s * .05); } }); };
+draw(+(q.get('t') ?? .4)); window.ready = true;
+</script>

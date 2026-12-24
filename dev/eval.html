@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf8"><title>eval</title><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { Eyes } from '../src/tracker.ts';
+import * as tracker from '../src/tracker.ts';
+import { readShape, SHAPES } from '../src/shape.ts';
+const names = await (await fetch('../testdata.local/index.json')).json();
+const want = { call: 'cow', dislike: 'turtle', fist: 'turtle', like: 'turtle', four: 'open', palm: 'open', stop: 'open', stop_inverted: 'open', ok: 'rooster', one: 'giraffe', mute: 'giraffe',
+  peace: 'bunny', peace_inverted: 'bunny', two_up: 'bunny', two_up_inverted: 'bunny', three2: 'bunny', three: 'triceratops', rock: 'fox', grip: 'duck', little_finger: 'unicorn', grabbing: 'lion', thumb_index: 'crocodile' };
+const c = document.getElementById('c'), g = c.getContext('2d');
+// Two photos a round would hide seams. One photo, at x, `size` high.
+window.evaluate = async (x, size, part = 0, parts = 1) => {
+  const eyes = await Eyes.open(2, 4); const rows = [];
+  const list = names.filter((_, i) => i % parts === part);
+  for (const n of list) {
+    const im = await createImageBitmap(await (await fetch('../testdata.local/' + n)).blob());
+    let last;
+    for (let t = 0; t < 5; t++) { g.fillStyle = '#667'; g.fillRect(0, 0, 1280, 720); if (t > 1) g.drawImage(im, x - size / 2 + t, 360 - size / 2, size, size); last = await eyes.look(c, 1280, 720, 0); last.picture.close(); }
+    const cls = n.replace(/_\d+\.jpg/, ''); const got = last.hands.map((h) => { const p = readShape(h); let b = 0; p.forEach((v, i) => v > p[b] && (b = i)); return [SHAPES[b], +p[b].toFixed(2)]; });
+    rows.push({ n, cls, want: want[cls], got });
+  }
+  const seen = rows.filter((r) => r.got.length), right = seen.filter((r) => r.got.some(([a]) => a === r.want));
+  return { x, size, photos: rows.length, hands: rows.reduce((a, r) => a + r.got.length, 0), more: rows.filter((r) => r.got.length > 1).map((r) => r.n), seen: seen.length, right: right.length, missed: rows.filter((r) => !r.got.length).map((r) => r.n), wrong: seen.filter((r) => !r.got.some(([a]) => a === r.want)).map((r) => [r.n, r.got]) };
+};
+window.ready = true;
+</script>

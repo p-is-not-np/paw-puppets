@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf8"><title>bench</title><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { Eyes, zonesFor } from '../src/tracker.ts';
+import * as H from '../src/hands.ts';
+const names = await (await fetch('../testdata.local/index.json')).json();
+const pics = {}; for (const n of names) { pics[n] = await createImageBitmap(await (await fetch('../testdata.local/' + n)).blob()); }
+const c = document.getElementById('c'), g = c.getContext('2d', { willReadFrequently: false });
+const dbg = new OffscreenCanvas(1,1).getContext('webgl2'); const ext = dbg.getExtension('WEBGL_debug_renderer_info');
+window.renderer = dbg.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : dbg.RENDERER);
+// n photos side by side, each `size` pixels tall, slowly drifting, like kids standing further away.
+function scene(set, size, t) {
+  g.fillStyle = '#556'; g.fillRect(0, 0, 1280, 720);
+  set.forEach((p, i) => { const cx = 1280 * (i + .5) / set.length + 25 * Math.sin(t / 9 + i); const cy = 360 + 15 * Math.cos(t / 7 + i);
+    const w = Math.min(size, 1280 / set.length - 10); g.drawImage(p, cx - w / 2, cy - w / 2, w, w); });
+}
+const med = (a) => a.sort((x, y) => x - y)[a.length >> 1], p95 = (a) => a.sort((x, y) => x - y)[Math.floor(a.length * .95)];
+window.bench = async (workers, hands, kids, size, rounds = 6, frames = 22) => {
+  const eyes = await Eyes.open(workers, hands);
+  const look = (t) => eyes.look(c, 1280, 720, performance.now());
+  const total = [], think = [], found = [];
+  const usable = names.filter((n) => !/mute|dislike/.test(n));
+  for (let r = 0; r < rounds; r++) {
+    const set = Array.from({ length: kids }, (_, i) => pics[usable[(r * 37 + i * 53) % usable.length]]);
+    for (let t = 0; t < frames; t++) { scene(set, size, t); const a = performance.now(); const s = await eyes.look(c, 1280, 720, a);
+      const ms = performance.now() - a; if (t > 6) { total.push(ms); think.push(s.thinking); } s.picture.close();
+      if (t === frames - 1) found.push(s.hands.length); await new Promise((f) => setTimeout(f, 0)); }
+  }
+  return { workers, hands, kids, size, total: +med(total).toFixed(1), p95: +p95(total).toFixed(1), think: +med(think).toFixed(1), found: found.reduce((a, b) => a + b, 0) / rounds };
+};
+window.pics = pics; window.names = names; window.H = H; window.Eyes = Eyes; window.ready = true;
+</script>
